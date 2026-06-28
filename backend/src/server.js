@@ -34,34 +34,39 @@ app.use(helmet({
 const allowedOrigins = [
   "http://localhost:3000",
   "http://localhost:3001",
+];
 
-  // Production Vercel domains
-  "https://lost-and-found-portal-steel.vercel.app",
-  "https://lost-and-found-portal-239jsksj3.vercel.app",
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow requests without an Origin header
+      // (Postman, mobile apps, server-to-server)
+      if (!origin) {
+        return callback(null, true);
+      }
 
-  // Optional environment variable
-  process.env.FRONTEND_URL,
-].filter(Boolean);
+      // Allow localhost
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
 
-app.use(cors({
-  origin: (origin, callback) => {
-    // Allow requests without an Origin (Postman, mobile apps, server-to-server)
-    if (!origin) {
-      return callback(null, true);
-    }
+      // Allow ALL deployments of your Vercel project
+      if (
+        origin.startsWith("https://lost-and-found-portal") &&
+        origin.endsWith(".vercel.app")
+      ) {
+        return callback(null, true);
+      }
 
-    if (allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
+      console.log("❌ Blocked by CORS:", origin);
+      return callback(new Error("Not allowed by CORS"));
+    },
 
-    console.error("❌ Blocked by CORS:", origin);
-    return callback(new Error("Not allowed by CORS"));
-  },
-
-  credentials: true,
-  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
-}));
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
 // ─── Rate Limiting ────────────────────────────────────────────────────────────
 const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
