@@ -252,4 +252,3 @@ curl -X POST http://localhost:5000/api/items \
 
 ---
 
-Built with ❤️ for the community. Star ⭐ if this helped you!
